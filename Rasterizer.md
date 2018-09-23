@@ -69,7 +69,7 @@ Finally, let's add the rasterizer to the world builder:
     }
 ```
 
-And after we enable the module in game and select the "Tutorial World Generator" - voila!
+And after we enable the module in game and select the "Tutorial World" from the list of World Generators inside the Universe setup - voila!
 
 ```
 java.lang.IllegalStateException: surface height facet not found
