@@ -23,7 +23,7 @@ Now the ```FacetProvider```:
 @Requires(@Facet(SurfaceHeightFacet.class))
 public class HouseProvider implements FacetProvider {
 
-    private Noise2D noise;
+    private Noise noise;
 
     @Override
     public void setSeed(long seed) {
