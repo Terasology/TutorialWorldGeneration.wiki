@@ -1,5 +1,7 @@
 First off, create a new module that our world generator will be located in. A guide to creating and working with modules can be found at https://github.com/MovingBlocks/Terasology/wiki/Developing-Modules.
 
+**NOTE:** It is recommended that the ID for the module that you've just created be different from the module in this repository, otherwise the game might use this one.
+
 When the module is set up and running, add a new world generator class to it- for now, let's use this bare minimum template from the Core module:
 
 ```java
