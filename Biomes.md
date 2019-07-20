@@ -11,9 +11,15 @@ generation and not computed on the run from surrounding blocks, meaning you
 have to update block's biome manually if you ever find it necessary to. In 
 this tutorial, we will set up our world with three different biomes: `Land`, 
 `Water`, and `Sky` (the latest starting at 10 blocks above terrain and 
-spanning the whole rest of the world).  
-To get started, first create the biomes themselves. Biomes are easiest created
-as different values of enum, so let's do just that!
+spanning the whole rest of the world).
+
+Firstly, since biomes are no longer part of the base engine, you need to
+change the `module.txt` of your module to depend on the `BiomesAPI` module
+(if you are depending on `Core`, you are already implicitly depending on
+`BiomesAPI`, but it is a good idea to denote this dependency explicitly).
+
+Then, to get started, first create the biomes themselves. Biomes are easiest
+created as different values of enum, so let's do just that!
 ```java
 public enum TutorialBiome implements Biome {
     LAND, WATER, SKY;
@@ -55,14 +61,58 @@ public enum TutorialBiome implements Biome {
     }
 }
 ```
-Now that you have created the biomes, you also need to register them with the
-engine. That is, quite non-intuitively, done by creating the following class:
-> Note: You don't have to do anything with the class, register it anywhere or
-anything like that. It just has to _exist_.
+Looking at the Biome interface, you can also see a third method, `biomeHash`,
+with a default implementation. A good practice is however to override this
+method too to hardcoded values, so that leaves us with:
 ```java
-public class TutorialBiomes implements BiomeRegistrator {
+public enum TutorialBiome implements Biome {
+    LAND("Land", 1), WATER("Water", 2), SKY("Sky", 3);
+
+    TutorialBiome(String name, short biomeHash) {
+        this.name = name;
+        this.biomeHash = biomeHash;
+    }
+
+    private final String name;
+    private final short biomeHash;
+
     @Override
-    public void registerBiomes(BiomeRegistry registry) {
+    public String getId() {
+        return "TutorialWorldGeneration:" + this.toString();
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+    
+    @Override
+    public short biomeHash() {
+        return biomeHash;
+    }
+    
+    @Override
+    public String toString() {
+        return getId();
+    }
+}
+```
+> Note: The upper example also overrides the toString method. This is
+completely optional, and useful mainly only while debugging Biomes implemented
+in non-standard way. Enums, by default, already provide quite good
+implementation of the method.
+
+Now that you have created your biomes, you also need to register them with the
+BiomesAPI module. To do that, create a plain old ComponentSystem, and in its
+`preBegin` method, register each of the biomes as following
+```java
+@RegisterSystem
+public class TutorialBiomes extends BaseComponentSystem {
+    @In
+    BiomeRegistry registry;
+    
+    @Override
+    public void preBegin() {
         for (TutorialBiome biome : TutorialBiome.values()) {
             registry.registerBiome(biome);
         }
@@ -76,21 +126,25 @@ behaviour as used by this tutorial, the rasterizer can look like this:
 ```java
 @Requires({@Facet(SeaLevelFacet.class), @Facet(SurfaceHeightFacet.class)})
 public class BiomeRasterizer implements WorldRasterizer {
-    @Override
-    public void initialize() { }
+    private BiomeRegistry biomeRegistry;
 
+    @Override
+    public void initialize() {
+        biomeRegistry = CoreRegistry.get(BiomeRegistry.class);
+    }
+    
     @Override
     public void generateChunk(CoreChunk chunk, Region chunkRegion) {
         SurfaceHeightFacet surfaceHeightFacet = chunkRegion.getFacet(SurfaceHeightFacet.class);
         SeaLevelFacet seaLevelFacet = chunkRegion.getFacet(SeaLevelFacet.class);
         for (Vector3i position : chunkRegion.getRegion()) {
             if (position.y > Math.max(seaLevelFacet.getSeaLevel(), surfaceHeightFacet.getWorld(position.x, position.z)) + 10) {
-                chunk.setBiome(ChunkMath.calcBlockPos(position), TutorialBiome.SKY);
+                biomeRegistry.setBiome(TutorialBiome.SKY, position);
             } else if (surfaceHeightFacet.getWorld(position.x, position.z) + 1 > seaLevelFacet.getSeaLevel()) {
-                chunk.setBiome(ChunkMath.calcBlockPos(position), TutorialBiome.LAND);
+                biomeRegistry.setBiome(TutorialBiome.LAND, position);
             }
             else {
-                chunk.setBiome(ChunkMath.calcBlockPos(position), TutorialBiome.WATER);
+                biomeRegistry.setBiome(TutorialBiome.WATER, position);
             }
         }
     }
