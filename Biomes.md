@@ -66,7 +66,7 @@ with a default implementation. A good practice is however to override this
 method too to hardcoded values, so that leaves us with:
 ```java
 public enum TutorialBiome implements Biome {
-    LAND("Land", 1), WATER("Water", 2), SKY("Sky", 3);
+    LAND("Land", (short) 1), WATER("Water", (short) 2), SKY("Sky", (short) 3);
 
     TutorialBiome(String name, short biomeHash) {
         this.name = name;
@@ -101,6 +101,9 @@ public enum TutorialBiome implements Biome {
 completely optional, and useful mainly only while debugging Biomes implemented
 in non-standard way. Enums, by default, already provide quite good
 implementation of the method.
+
+> Note: The biome hashes have to be explicitly casted to `short` due to how
+Java handles numerical literals
 
 Now that you have created your biomes, you also need to register them with the
 BiomesAPI module. To do that, create a plain old ComponentSystem, and in its
