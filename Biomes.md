@@ -90,18 +90,8 @@ public enum TutorialBiome implements Biome {
     public short biomeHash() {
         return biomeHash;
     }
-    
-    @Override
-    public String toString() {
-        return getId();
-    }
 }
 ```
-> Note: The upper example also overrides the toString method. This is
-completely optional, and useful mainly only while debugging Biomes implemented
-in non-standard way. Enums, by default, already provide quite good
-implementation of the method.
-
 > Note: The biome hashes have to be explicitly casted to `short` due to how
 Java handles numerical literals
 
