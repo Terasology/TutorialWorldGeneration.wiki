@@ -84,7 +84,7 @@ public class HouseRasterizer implements WorldRasterizer {
 
     @Override
     public void initialize() {
-        stone = CoreRegistry.get(BlockManager.class).getBlock("Core:Stone");
+        stone = CoreRegistry.get(BlockManager.class).getBlock("CoreBlocks:Stone");
     }
 
     @Override
