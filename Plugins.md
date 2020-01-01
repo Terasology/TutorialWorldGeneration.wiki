@@ -33,7 +33,7 @@ public class LakesRasterizer implements WorldRasterizerPlugin {
 
     @Override
     public void initialize() {
-        water = CoreRegistry.get(BlockManager.class).getBlock("Core:Water");
+        water = CoreRegistry.get(BlockManager.class).getBlock("CoreBlocks:Water");
     }
 
     @Override
