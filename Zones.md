@@ -41,7 +41,7 @@ This zone will set all blocks underneath the surface to stone.
 ```java
 worldGenerator.addZone(new Zone("UndergroundStone", (x, y, z, region) ->
     y < TeraMath.floorToInt(region.getFacet(SurfaceHeightFacet.class).getWorld(x, z)))
-    .addRasterizer(new SingleBlockRasterizer("core:stone")));
+    .addRasterizer(new SingleBlockRasterizer("CoreBlocks:Stone")));
 ```
 
 ### Preview layers
@@ -60,7 +60,7 @@ Zones can be nested, by adding zones to existing zones (with the `addZone` metho
 
 ```java
 zone.addZone(new Zone("Nested zone", (x, y, z, region) -> x > z)
-    .addRasterizer(new SingleBlockRasterizer("core:sand")))
+    .addRasterizer(new SingleBlockRasterizer("CoreBlocks:Sand")))
 ```
 
 ### Layered Zones
@@ -90,7 +90,7 @@ public class ExampleZonePlugin extends ZonePlugin {
 
         // Inferno
         addProvider(new SurfaceProvider());
-        addRasterizer(new SingleBlockRasterizer("core:glass"));
+        addRasterizer(new SingleBlockRasterizer("CoreBlocks:Glass"));
     }
 }
 ```
