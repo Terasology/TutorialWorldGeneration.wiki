@@ -149,7 +149,7 @@ Don't forget to add this. It takes the seed and generates a new WhiteNoise objec
 
 This is the best part, really. Make a Block field inside of the Rasterizer, and in the Initialize method, set this field equal to something like:
 ```java
-stone = CoreRegistry.get(BlockManager.class).getBlock("CoreBlocks:Stone");
+stone = CoreRegistry.get(BlockManager.class).getBlock("CoreAssets:Stone");
 ```
 We will be using this Block to fill our pyramid.
 Call the getFacet(); method on the chunkRegion and assign it to a new TempleFacet. Like so:
