@@ -36,7 +36,7 @@ And we add it to our world builder:
     protected WorldBuilder createWorld() {
         return new WorldBuilder(worldGeneratorPluginLibrary)
                 .addProvider(new SurfaceProvider())
-                .addProvider(new SeaLevelProvider(0))
+                .addProvider(new CoreWorlds:SeaLevelProvider(0))
                 .addProvider(new MountainsProvider())
                 .addRasterizer(new TutorialWorldRasterizer());
     }
