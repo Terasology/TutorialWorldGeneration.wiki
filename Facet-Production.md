@@ -1,8 +1,8 @@
-And now for some fun with metadata.  As mentioned before, we need to provide surface height information so that our rasterizer can read this data and put blocks & players in the right place.  Fortunately, the engine provides us with a facet definition for this, `SurfaceHeightFacet` - a 2d representation of the surface of the world.  Each (X; Y) position holds the value of the height of the surface.
+And now for some fun with metadata.  As mentioned before, we need to provide surface height information so that our rasterizer can read this data and put blocks & players in the right place.  Fortunately, the engine provides us with a facet definition for this, `ElevationFacet` - an approximate 2d representation of the surface of the world.  Each (X; Y) position holds the value of the height of the surface.
 
 Let's start with a skeleton class:
 ```java
-@Produces(SurfaceHeightFacet.class)
+@Produces(ElevationFacet.class)
 public class SurfaceProvider implements FacetProvider {
     @Override
     public void setSeed(long seed) {
@@ -21,9 +21,9 @@ Now let's reimplement our existing rasterizer data - but lets make it a little m
 ```java
 @Override
 public void process(GeneratingRegion region) {
-    // Create our surface height facet (we will get into borders later)
-    Border3D border = region.getBorderForFacet(SurfaceHeightFacet.class);
-    SurfaceHeightFacet facet = new SurfaceHeightFacet(region.getRegion(), border);
+    // Create our elevation facet (we will get into borders later)
+    Border3D border = region.getBorderForFacet(ElevationFacet.class);
+    ElevationFacet facet = new ElevationFacet(region.getRegion(), border);
 
     // Loop through every position in our 2d array
     Rect2i processRegion = facet.getWorldRegion();
@@ -32,7 +32,7 @@ public void process(GeneratingRegion region) {
     }
 
     // Pass our newly created and populated facet to the region
-    region.setRegionFacet(SurfaceHeightFacet.class, facet);
+    region.setRegionFacet(ElevationFacet.class, facet);
 }
 ```
 
@@ -53,16 +53,16 @@ protected WorldBuilder createWorld() {
 }
 ```
 
-(Oh, right - don't forget to put in the ```SeaLevelProvider``` so that the game doesn't spawn the player 100 meters underwater! You'll need to add Core as a dependency in the new module's `module.txt` file. Make sure to recompile or do a `gradlew idea` followed by an Intellij restart.)
+(Oh, right - don't forget to put in the ```SeaLevelProvider``` so that the game doesn't spawn the player 100 meters underwater! You'll need to add CoreWorlds as a dependency in the new module's `module.txt` file. Make sure to recompile or do a `gradlew idea` followed by an Intellij restart.)
 
 Now, when we run the rasterizer, we can access this facet data that we have provided.  Lets use it:
 
 ```java
 @Override
 public void generateChunk(CoreChunk chunk, Region chunkRegion) {
-    SurfaceHeightFacet surfaceHeightFacet = chunkRegion.getFacet(SurfaceHeightFacet.class);
+    ElevationFacet elevationFacet = chunkRegion.getFacet(ElevationFacet.class);
     for (Vector3i position : chunkRegion.getRegion()) {
-        float surfaceHeight = surfaceHeightFacet.getWorld(position.x, position.z);
+        float surfaceHeight = elevationFacet.getWorld(position.x, position.z);
         if (position.y < surfaceHeight) {
             chunk.setBlock(ChunkMath.calcBlockPos(position), dirt);
         }
