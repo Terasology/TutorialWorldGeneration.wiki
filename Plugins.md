@@ -38,13 +38,13 @@ public class LakesRasterizer implements WorldRasterizerPlugin {
 
     @Override
     public void generateChunk(CoreChunk chunk, Region chunkRegion) {
-        SurfaceHeightFacet surfaceHeightFacet = chunkRegion.getFacet(SurfaceHeightFacet.class);
+        ElevationFacet elevationFacet = chunkRegion.getFacet(ElevationFacet.class);
         SeaLevelFacet seaLevelFacet = chunkRegion.getFacet(SeaLevelFacet.class);
         int seaLevel = seaLevelFacet.getSeaLevel();
         for (Vector3i position : chunkRegion.getRegion()) {
-            float surfaceHeight = surfaceHeightFacet.getWorld(position.x, position.z);
+            float surfaceHeight = elevationFacet.getWorld(position.x, position.z);
             // check to see if the surface is under the sea level and if we are dealing with something above the surface
-            if (position.y < seaLevel && position.y > surfaceHeight) {
+            if (position.y < seaLevel && position.y >= surfaceHeight) {
                 chunk.setBlock(ChunkMath.calcBlockPos(position), water);
             }
         }
@@ -63,7 +63,7 @@ Here is a modified mountain provider that instead creates dips in the surface...
 
 ```java
 @RegisterPlugin
-@Updates(@Facet(SurfaceHeightFacet.class))
+@Updates(@Facet(ElevationFacet.class))
 public class LakesProvider implements FacetProviderPlugin {
 
     private Noise lakeNoise;
@@ -75,7 +75,7 @@ public class LakesProvider implements FacetProviderPlugin {
 
     @Override
     public void process(GeneratingRegion region) {
-        SurfaceHeightFacet facet = region.getRegionFacet(SurfaceHeightFacet.class);
+        ElevationFacet facet = region.getRegionFacet(ElevationFacet.class);
         float lakeDepth = 40;
         // loop through every position on our 2d array
         Rect2i processRegion = facet.getWorldRegion();
