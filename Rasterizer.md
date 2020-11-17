@@ -74,7 +74,7 @@ Finally, let's add the rasterizer to the world builder:
 And after we enable the module in game and select the "Tutorial World" from the list of World Generators inside the Universe setup - voila!
 
 ```
-java.lang.IllegalStateException: surface height facet not found
+java.lang.IllegalStateException: No spawn height facet, elevation facet or surface height facet found. Can't place spawn point.
 ```
 
 ...well, that's not quite what we wanted. To get our world generator working, we also need to provide surface information so that the spawn algorithm can find where the surface is and gently place new players there. 
