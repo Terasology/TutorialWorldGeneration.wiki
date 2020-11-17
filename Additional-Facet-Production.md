@@ -17,10 +17,38 @@ As the name suggests, these are base classes. Interfaces are also in that packag
 
 Easy when immortius has already created the plumbing!  
 
-Now the ```FacetProvider```:
+Before we can actually set up the house facet, there's one other thing we need to add first. If we use the ```ElevationFacet``` to check how high to place each house, it restricts us to not having multiple houses one above another if the world generator produces overhanging terrain. In this case it can't, yet, but other [plugins](https://github.com/Terasology/TutorialWorldGeneration/wiki/Plugins) may change this, so it's best to be prepared just in case (and for consistency). The ```SurfacesFacet``` stores information on the detailed shape of the surface of the ground, potentially including multiple or 0 heights per column. In this case, we can just set it to initially contain the same data as the ```ElevationFacet```.
+
+```java
+@Produces(SurfacesFacet.class)
+@Requires(@Facet(ElevationFacet.class))
+public class SurfacesProvider implements FacetProvider {
+
+    @Override
+    public void setSeed(long seed) {
+
+    }
+
+    @Override
+    public void process(GeneratingRegion region) {
+        ElevationFacet elevation = region.getRegionFacet(ElevationFacet.class);
+        SurfacesFacet surfacesFacet = new SurfacesFacet(region.getRegion(), region.getBorderForFacet(SurfacesFacet.class));
+
+        for (BaseVector2i pos : elevation.getWorldRegion().contents()) {
+            int height = (int) Math.ceil(elevation.getWorld(pos)) - 1;
+            if (height >= surfacesFacet.getWorldRegion().minY() && height <= surfacesFacet.getWorldRegion().maxY()) {
+                surfacesFacet.setWorld(pos.x(), height, pos.y(), true);
+            }
+        }
+        region.setRegionFacet(SurfacesFacet.class, surfacesFacet);
+    }
+}
+```
+
+Now the ```FacetProvider``` for the houses themselves:
 ```java
 @Produces(HouseFacet.class)
-@Requires(@Facet(SurfaceHeightFacet.class))
+@Requires(@Facet(SurfacesFacet.class))
 public class HouseProvider implements FacetProvider {
 
     private Noise noise;
@@ -33,23 +61,15 @@ public class HouseProvider implements FacetProvider {
     @Override
     public void process(GeneratingRegion region) {
 
-        //Don't forget you sometimes have to extend the borders.
-        //extendBy(top, bottom, sides) is the method used for this.
-        //We'll cover this in the next section: Borders. :)
-
         Border3D border = region.getBorderForFacet(HouseFacet.class).extendBy(0, 8, 4);
         HouseFacet facet = new HouseFacet(region.getRegion(), border);
-        SurfaceHeightFacet surfaceHeightFacet = region.getRegionFacet(SurfaceHeightFacet.class);
-        
-        Rect2i worldRegion = surfaceHeightFacet.getWorldRegion();                                    
-                                                  
-        for (int wz = worldRegion.minY(); wz <= worldRegion.maxY(); wz++) {
-            for (int wx = worldRegion.minX(); wx <= worldRegion.maxX(); wx++) {
-                int surfaceHeight = TeraMath.floorToInt(surfaceHeightFacet.getWorld(wx, wz));
+        SurfacesFacet surfacesFacet = region.getRegionFacet(SurfacesFacet.class);
 
-                // check if height is within this region
-                if (surfaceHeight >= facet.getWorldRegion().minY() &&
-                    surfaceHeight <= facet.getWorldRegion().maxY()) {
+        Region3i worldRegion = surfacesFacet.getWorldRegion();
+
+        for (int wz = worldRegion.minZ(); wz <= worldRegion.maxZ(); wz++) {
+            for (int wx = worldRegion.minX(); wx <= worldRegion.maxX(); wx++) {
+                for (int surfaceHeight : surfacesFacet.getWorldColumn(wx, wz)) {
 
                     // TODO: check for overlap
                     if (noise.noise(wx, wz) > 0.99) {
@@ -63,8 +83,6 @@ public class HouseProvider implements FacetProvider {
     }
 }
 ```
-You are probably wondering why the getWorldRegion() method returns an iterable 'list' of Vector2i's. The reason behind this was explained above. Compare the getWorldRegion() to a map of the Earth. The map has coordinates, x and y. The y-coordinate does NOT specify the height of the terrain. Here in this example it's the 3D-world z-coordinate.
-An instance of SurfaceHeightFacet always uses this system, and you use SurfaceHeightFacet.getWorld(x, y); to get the height of the terrain on that particular coordinate. Again, the coordinate passed in here is the 3D-world Z coordinate! Not the height! The method returns the height. I hope that helps to clarify that.
 
 Here we are discarding 99% of the positions and placing a house at the remaining positions at the surface height when in the range of the facet.
 
@@ -112,7 +130,7 @@ public class HouseRasterizer implements WorldRasterizer {
 }
 ```
 
-Now just add the `HouseProvider` and `HouseRasterizer` to the world builder.
+Now just add the `SurfacesProvider`, `HouseProvider` and `HouseRasterizer` to the world builder.
 ```java
     @Override
     protected WorldBuilder createWorld(long seed) {
@@ -120,6 +138,7 @@ Now just add the `HouseProvider` and `HouseRasterizer` to the world builder.
                 .addProvider(new SurfaceProvider())
                 .addProvider(new SeaLevelProvider(0))
                 .addProvider(new MountainsProvider())
+                .addProvider(new SurfacesProvider())
                 .addProvider(new HouseProvider())
                 .addRasterizer(new TutorialWorldRasterizer())
                 .addRasterizer(new HouseRasterizer());
