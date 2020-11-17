@@ -15,7 +15,7 @@ spanning the whole rest of the world).
 
 Firstly, since biomes are no longer part of the base engine, you need to
 change the `module.txt` of your module to depend on the `BiomesAPI` module
-(if you are depending on `Core`, you are already implicitly depending on
+(if you are depending on `CoreWorlds`, you are already implicitly depending on
 `BiomesAPI`, but it is a good idea to denote this dependency explicitly).
 
 Then, to get started, first create the biomes themselves. Biomes are easiest
@@ -117,7 +117,7 @@ to the last step, populating the world with the biomes. You do this as you
 would populate the world with blocks, by creating a new rasterizer. For the
 behaviour as used by this tutorial, the rasterizer can look like this:
 ```java
-@Requires({@Facet(SeaLevelFacet.class), @Facet(SurfaceHeightFacet.class)})
+@Requires({@Facet(SeaLevelFacet.class), @Facet(ElevationFacet.class)})
 public class BiomeRasterizer implements WorldRasterizer {
     private BiomeRegistry biomeRegistry;
 
@@ -128,12 +128,12 @@ public class BiomeRasterizer implements WorldRasterizer {
     
     @Override
     public void generateChunk(CoreChunk chunk, Region chunkRegion) {
-        SurfaceHeightFacet surfaceHeightFacet = chunkRegion.getFacet(SurfaceHeightFacet.class);
+        ElevationFacet elevationFacet = chunkRegion.getFacet(ElevationFacet.class);
         SeaLevelFacet seaLevelFacet = chunkRegion.getFacet(SeaLevelFacet.class);
         for (Vector3i position : chunkRegion.getRegion()) {
-            if (position.y > Math.max(seaLevelFacet.getSeaLevel(), surfaceHeightFacet.getWorld(position.x, position.z)) + 10) {
+            if (position.y > Math.max(seaLevelFacet.getSeaLevel(), elevationFacet.getWorld(position.x, position.z)) + 10) {
                 biomeRegistry.setBiome(TutorialBiome.SKY, position);
-            } else if (surfaceHeightFacet.getWorld(position.x, position.z) + 1 > seaLevelFacet.getSeaLevel()) {
+            } else if (elevationFacet.getWorld(position.x, position.z) + 1 > seaLevelFacet.getSeaLevel()) {
                 biomeRegistry.setBiome(TutorialBiome.LAND, position);
             }
             else {
@@ -143,7 +143,7 @@ public class BiomeRasterizer implements WorldRasterizer {
     }
 }
 ```
-You can of course also create a 2d/3d `Facet`, it's respective `FacetProvider`
+You can of course also create a 2d/3d `Facet`, its respective `FacetProvider`
 and do lots of more interesting things with designating biomes, but after
 going through this tutorial, you should already have high enough grasp of the
 principles used when dealing with biomes to figure that out by yourself.
