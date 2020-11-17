@@ -1,6 +1,6 @@
 Modifying existing facets is where this generation system gains its power.  In this section,  we will attempt to create mountains from our little hilly terrain.
 ```java
-@Updates(@Facet(SurfaceHeightFacet.class))
+@Updates(@Facet(ElevationFacet.class))
 public class MountainsProvider implements FacetProvider {
 
     private Noise mountainNoise;
@@ -12,7 +12,7 @@ public class MountainsProvider implements FacetProvider {
 
     @Override
     public void process(GeneratingRegion region) {
-        SurfaceHeightFacet facet = region.getRegionFacet(SurfaceHeightFacet.class);
+        ElevationFacet facet = region.getRegionFacet(ElevationFacet.class);
         float mountainHeight = 400;
         // loop through every position on our 2d array
         Rect2i processRegion = facet.getWorldRegion();
