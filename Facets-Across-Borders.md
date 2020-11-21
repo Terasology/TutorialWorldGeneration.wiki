@@ -48,7 +48,7 @@ public class TempleFacet extends SparseObjectFacet3D<Temple> {
 
 **Our FacetProvider**
 ```java
-@Requires(@Facet(value = SurfaceHeightFacet.class, border = @FacetBorder(sides = 28, bottom = 28, top = 28)))
+@Requires(@Facet(value = SurfacesFacet.class, border = @FacetBorder(sides = 28, bottom = 28, top = 28)))
 @Produces(TempleFacet.class)
 public class TempleFacetProvider implements FacetProvider {
     private WhiteNoise noise;
@@ -95,7 +95,7 @@ We only have to change two classes basically, the provider and the rasterizer.
 
 First of all, you want to make sure you have added a border on the @Requires annotation Facet. What this does is make sure the Facet provides enough space.
 ```java
-@Requires(@Facet(value = SurfaceHeightFacet.class, border = @FacetBorder(sides = 28, bottom = 28, top = 28)))
+@Requires(@Facet(value = SurfacesFacet.class, border = @FacetBorder(sides = 28, bottom = 28, top = 28)))
 ```
 You should add a field with type `WhiteNoise `. We use this to generate randomly.
 This gets the border of the TempleFacet and adds 30 by it on the sides/top/bottom.
@@ -104,34 +104,33 @@ Border3D border = region.getBorderForFacet(TempleFacet.class).extendBy(30, 30, 3
 ```
 Create a temple facet with the specified region and borders (You have made a variable above (border))
 ```java
-TempleFacet templeFacet = new TempleFacet(region.getRegion(), border);
+TempleFacet facet = new TempleFacet(region.getRegion(), border);
 ```
-This takes the SurfaceHeightFacet from the region. It's used to get the correct surface height. (Obviously!)
-We use this to get the surface height of the specified location. (Also quite obvious! :) )
+This takes the SurfacesFacet from the region. It's used to get the location of the land's surfaces, as that's where the temples are
 ```java    
-SurfaceHeightFacet facet = region.getRegionFacet(SurfaceHeightFacet.class);
+SurfacesFacet surfacesFacet = region.getRegionFacet(SurfacesFacet.class);
 ```
-Takes a 2D representation of the world. Like a map of the Earth!! (Important piece!!)
+We will iterate over the locations where both facets are defined. Which of them is defined over a larger area may depend on other parts of the world generator, so we iterate over the locations in one, then check that they're also in the other.
 ```java
-Rect2i worldRegion = facet.getWorldRegion();
+Region3i worldRegion = surfacesFacet.getWorldRegion();
 ```
 That's about all we need to start looping and doing the nice stuff.  
-Loop through the contents of this rectangle (worldRegion as specified above).
+Loop through the surface points within this region.
 ```java  
-for (int wz = worldRegion.minY(); wz <= worldRegion.maxY(); wz++) {
-    for (int wx = worldRegion.minX(); wx <= worldRegion.maxX(); wx++) {
-        //HERE COMES THE CONTENT!
+for (int wx = worldRegion.minX(); wx <= worldRegion.maxX(); wx++) {
+    for (int wz = worldRegion.minZ(); wz <= worldRegion.maxZ(); wz++) {
+        for (int wy : surfacesFacet.getWorldColumn(wx, wz)) {
+            if (facet.getWorldRegion().encompasses(wx, wy, wz)) {
+                // Content here
+            }
+        }
     }
 }
 ```
 Then, inside of the inner for-loop, put this piece of code:
 ```java         
-int surfaceHeight = TeraMath.floorToInt(facet.getWorld(wx, wz));
-if (surfaceHeight >= templeFacet.getWorldRegion().minY() &&
-    surfaceHeight <= templeFacet.getWorldRegion().maxY()) {
-    if (noise.noise(wx, wz) > 0.9999) {
-        templeFacet.setWorld(wx, surfaceHeight, wz, new Temple());
-    }
+if (noise.noise(wx, wy, wz) > 0.9999) {
+    templeFacet.setWorld(wx, wy, wz, new Temple());
 }
 ```
 Finally, outside of the two for loops write 
