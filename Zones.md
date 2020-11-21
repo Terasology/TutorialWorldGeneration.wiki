@@ -20,7 +20,7 @@ This zone will only contain blocks that are above the surface of the world.
 
 ```java
 worldGenerator.addZone(new Zone("Zone2", (x, y, z, region) ->
-    y > TeraMath.floorToInt(region.getFacet(SurfaceHeightFacet.class).getWorld(x, z))));
+    y > TeraMath.floorToInt(region.getFacet(ElevationFacet.class).getWorld(x, z))));
 ```
 
 ### Adding rasterizers and providers
@@ -40,7 +40,7 @@ This zone will set all blocks underneath the surface to stone.
 
 ```java
 worldGenerator.addZone(new Zone("UndergroundStone", (x, y, z, region) ->
-    y < TeraMath.floorToInt(region.getFacet(SurfaceHeightFacet.class).getWorld(x, z)))
+    y < TeraMath.floorToInt(region.getFacet(ElevationFacet.class).getWorld(x, z)))
     .addRasterizer(new SingleBlockRasterizer("CoreAssets:Stone")));
 ```
 
